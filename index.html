@@ -37,6 +37,11 @@
         <p class="qf-subtitle">Caderno de campo interativo</p>
       </div>
     </div>
+    <div id="qf-lang-switcher" class="qf-lang-switcher" role="group" aria-label="Idioma / Language / Idioma">
+      <button type="button" class="qf-lang-btn" data-lang="pt" aria-pressed="true">PT</button>
+      <button type="button" class="qf-lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" class="qf-lang-btn" data-lang="es" aria-pressed="false">ES</button>
+    </div>
     <button id="qf-nav-toggle" class="qf-nav-toggle" aria-expanded="false" aria-controls="qf-sidebar">
       <span></span><span></span><span></span>
     </button>
@@ -52,8 +57,12 @@
 <div class="qf-layout">
   <nav id="qf-sidebar" class="qf-sidebar">
     <ul id="qf-nav-list" class="qf-nav-list"></ul>
+    <p id="qf-sidebar-note" class="qf-sidebar-note" hidden></p>
     <div class="qf-sidebar-actions">
       <button id="qf-export-btn" class="qf-btn qf-btn-secondary">Exportar as minhas respostas</button>
+      <button id="qf-export-json-btn" class="qf-btn qf-btn-secondary">Guardar progresso (ficheiro)</button>
+      <button id="qf-import-json-btn" class="qf-btn qf-btn-secondary">Carregar progresso</button>
+      <input type="file" id="qf-import-json-input" accept="application/json" hidden>
       <button id="qf-reset-btn" class="qf-btn qf-btn-ghost">Limpar tudo</button>
     </div>
   </nav>
