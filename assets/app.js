@@ -276,7 +276,10 @@
 
     var note = document.getElementById("qf-sidebar-note");
     if (note) {
-      var noticeText = t("sidebarChaptersNotice");
+      // only show the "not translated yet" notice when this language truly
+      // has no chapter content yet; once QF_CHAPTERS_<LANG> exists the menu
+      // labels alone staying in Portuguese isn't worth a standing warning
+      var noticeText = hasChapterTranslation(lang) ? "" : t("sidebarChaptersNotice");
       note.textContent = noticeText;
       note.hidden = !noticeText;
     }
@@ -608,17 +611,24 @@
 
   function renderChapter(ci) {
     var ch = CHAPTERS[ci];
+    var lang = getLang();
+    // Prefer the translated chapter's own content (body, exercises,
+    // checklist, references, appendix, title) when one exists for this
+    // language and this chapter index; CHAPTERS (pt) stays the canonical
+    // structure used for navigation, slugs and progress-storage keys.
+    var langChapters = chaptersForLang(lang);
+    var chLang = (langChapters && langChapters[ci]) ? langChapters[ci] : ch;
     var main = document.getElementById("qf-main");
     main.innerHTML = "";
 
-    if (getLang() !== "pt" && !hasChapterTranslation(getLang())) {
+    if (lang !== "pt" && !hasChapterTranslation(lang)) {
       var notice = document.createElement("div");
       notice.className = "qf-translation-notice";
       notice.textContent = t("translationNotice");
       main.appendChild(notice);
     }
 
-    var kickerMatch = ch.title.match(/^(Capítulo\s+\d+|Epílogo)\s*(?:---|—)\s*(.*)$/);
+    var kickerMatch = chLang.title.match(/^(Cap[ií]tulo\s+\d+|Ep[íi]logo|Chapter\s+\d+|Epilogue)\s*(?:---|—)\s*(.*)$/);
     var kicker = document.createElement("p");
     kicker.className = "qf-chapter-kicker";
     kicker.textContent = kickerMatch ? kickerMatch[1] : "";
@@ -626,12 +636,12 @@
 
     var h1 = document.createElement("h1");
     h1.className = "qf-chapter-title";
-    h1.textContent = kickerMatch ? kickerMatch[2] : ch.title;
+    h1.textContent = kickerMatch ? kickerMatch[2] : chLang.title;
     main.appendChild(h1);
 
     var bodyWrap = document.createElement("div");
     bodyWrap.className = "qf-body";
-    (ch.full_text || []).forEach(function (block) {
+    (chLang.full_text || []).forEach(function (block) {
       if (block.type === "h") {
         var hh = document.createElement("h2");
         hh.className = "qf-body-heading";
@@ -647,22 +657,23 @@
     main.appendChild(bodyWrap);
 
     // Paradigm assistant goes right after the full text of Chapter 1
-    if (/^Capítulo\s+1\s*(?:---|—)/.test(ch.title)) {
+    // (ci is the canonical pt-indexed chapter position, language-independent)
+    if (ci === 0) {
       renderParadigmAssistant(main);
     }
     // Method assistant goes right after the full text of Chapter 4
-    if (/^Capítulo\s+4\s*(?:---|—)/.test(ch.title)) {
+    if (ci === 3) {
       renderMethodAssistant(main);
     }
 
-    if (ch.exercises && ch.exercises.length) {
+    if (chLang.exercises && chLang.exercises.length) {
       var exSection = document.createElement("div");
       exSection.className = "qf-section";
       var exH2 = document.createElement("h2");
       exH2.textContent = t("sectionExercises");
       exSection.appendChild(exH2);
 
-      ch.exercises.forEach(function (ex, ei) {
+      chLang.exercises.forEach(function (ex, ei) {
         var card = document.createElement("div");
         card.className = "qf-exercise";
         var h3 = document.createElement("h3");
@@ -693,7 +704,7 @@
       main.appendChild(exSection);
     }
 
-    if (ch.checklist && ch.checklist.length) {
+    if (chLang.checklist && chLang.checklist.length) {
       var clSection = document.createElement("div");
       clSection.className = "qf-section";
       var clH2 = document.createElement("h2");
@@ -702,7 +713,7 @@
 
       var ul = document.createElement("ul");
       ul.className = "qf-checklist";
-      ch.checklist.forEach(function (item, ii) {
+      chLang.checklist.forEach(function (item, ii) {
         var li = document.createElement("li");
         var key = storageKey(["check", ci, ii]);
         var checked = getItem(key, "0") === "1";
@@ -734,7 +745,7 @@
       main.appendChild(clSection);
     }
 
-    if (ch.references && ch.references.length) {
+    if (chLang.references && chLang.references.length) {
       var refSection = document.createElement("div");
       refSection.className = "qf-section qf-references";
       var refH2 = document.createElement("h2");
@@ -742,7 +753,7 @@
       refSection.appendChild(refH2);
       var refList = document.createElement("ul");
       refList.className = "qf-ref-list";
-      ch.references.forEach(function (r) {
+      chLang.references.forEach(function (r) {
         var li = document.createElement("li");
         li.textContent = r;
         refList.appendChild(li);
@@ -751,10 +762,10 @@
       main.appendChild(refSection);
     }
 
-    if (ch.appendix && ch.appendix.length) {
+    if (chLang.appendix && chLang.appendix.length) {
       var appWrap = document.createElement("div");
       appWrap.className = "qf-body qf-appendix";
-      ch.appendix.forEach(function (block) {
+      chLang.appendix.forEach(function (block) {
         if (block.type === "h") {
           var ahh = document.createElement("h2");
           ahh.className = "qf-body-heading";
