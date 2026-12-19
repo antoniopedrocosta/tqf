@@ -320,6 +320,8 @@
   function renderNav() {
     var list = document.getElementById("qf-nav-list");
     list.innerHTML = "";
+    var lang = getLang();
+    var langChapters = chaptersForLang(lang);
 
     var homeLi = document.createElement("li");
     homeLi.className = "qf-nav-home-item";
@@ -347,10 +349,19 @@
       btn.dataset.index = ci;
       btn.id = "qf-nav-btn-" + ci;
 
-      var label = document.createElement("span");
-      label.textContent = ch.title.replace(/^Cap[ií]tulo\s+\d+\s*(?:---|—)\s*/, "").replace(/^Epílogo\s*(?:---|—)\s*/, "");
+      // display label follows the selected language when a translation
+      // exists; the click handler below still routes by the canonical
+      // (pt) title, so hashes/bookmarks stay stable across languages
+      var chLang = (langChapters && langChapters[ci]) ? langChapters[ci] : ch;
 
-      var kicker = ch.title.match(/^(Capítulo\s+\d+|Epílogo)/);
+      var label = document.createElement("span");
+      label.textContent = chLang.title
+        .replace(/^Cap[ií]tulo\s+\d+\s*(?:---|—)\s*/, "")
+        .replace(/^Ep[íi]logo\s*(?:---|—)\s*/, "")
+        .replace(/^Chapter\s+\d+\s*(?:---|—)\s*/, "")
+        .replace(/^Epilogue\s*(?:---|—)\s*/, "");
+
+      var kicker = chLang.title.match(/^(Cap[ií]tulo\s+\d+|Ep[íi]logo|Chapter\s+\d+|Epilogue)/);
       var prefix = kicker ? kicker[1] : "";
       label.textContent = (prefix ? prefix + " — " : "") + label.textContent;
 
